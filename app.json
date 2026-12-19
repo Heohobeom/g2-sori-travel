@@ -1,0 +1,25 @@
+{
+  "package_id": "io.github.heohobeom.soritravel",
+  "name": "Sori Travel",
+  "version": "0.1.0",
+  "edition": "202601",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "g2-microphone",
+      "desc": "시작한 세션에서 G2로 대화를 듣습니다."
+    },
+    {
+      "name": "network",
+      "desc": "Soniox에서 실시간 번역과 화자 구분을 처리합니다.",
+      "whitelist": [
+        "wss://stt-rt.soniox.com",
+        "https://stt-rt.soniox.com"
+      ]
+    }
+  ],
+  "supported_languages": [
+    "ko"
+  ]
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>소리 · G2 여행 자막</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><strong><i data-lucide="audio-lines"></i> Sori</strong><span id="device">브라우저 미리보기</span><button id="help" aria-label="사용 방법"><i data-lucide="circle-help"></i></button></header>
+<main>
+  <div class="row title"><h1>여행 자막</h1><button id="language"><span id="pair">중국어 → 한국어</span><i data-lucide="chevron-down"></i></button></div>
+  <section class="hud" aria-label="안경 미리보기">
+    <div class="row top"><span id="h0"></span><span id="h1"></span></div>
+    <div class="line dim"><b id="h2"></b><span id="h3"></span></div>
+    <div class="line" aria-live="polite"><b id="h4"></b><span id="h5"></span></div>
+  </section>
+  <nav aria-label="안경 조작">
+    <button id="prev" aria-label="이전 자막"><i data-lucide="chevron-up"></i></button>
+    <button id="focus">이 화자만 보기</button>
+    <button id="next" aria-label="다음 자막"><i data-lucide="chevron-down"></i></button>
+    <button id="latest">최신</button>
+  </nav>
+  <div id="message" role="status" hidden></div>
+  <section class="history">
+    <div class="row"><h2>대화 기록</h2><button id="summary"><i data-lucide="list-filter"></i>핵심만</button><button id="clear" aria-label="기록 지우기"><i data-lucide="trash-2"></i></button></div>
+    <div id="speakers" aria-label="화자 선택"></div>
+    <div id="rows"></div>
+    <p id="info"></p>
+  </section>
+</main>
+<footer>
+  <div class="row"><button id="demo"><i data-lucide="refresh-cw"></i>다른 예시</button><button id="start" class="primary"><i data-lucide="mic"></i>실시간 번역</button><button id="stop" class="primary" hidden><i data-lucide="square"></i>번역 종료</button></div>
+</footer>
+<dialog id="guide"><h2>링 없이 쓰는 여행 자막</h2><p>안경다리를 위아래로 쓸어 지난 자막을 봅니다. 아래로 끝까지 넘기면 새 자막을 따라갑니다.</p><p>한 번 탭하면 현재 화자만 표시합니다. 다시 탭하면 전체로 돌아갑니다. 두 번 탭하면 앱 종료 메뉴를 요청합니다.</p><p>A와 B는 이번 연결에서 추정한 목소리입니다. 물음표는 화자를 모른다는 뜻입니다. 여러 사람이 동시에 말하면 잘못 구분할 수 있습니다.</p><p>이전 자막을 읽거나 화자를 좁혀도 마이크 전송은 계속됩니다. 휴대폰의 번역 종료를 눌러 멈추세요.</p><button class="primary close">알겠습니다</button></dialog>
+<dialog id="options"><h2>번역 언어</h2><p>한국어로 번역합니다. 자주 듣는 언어를 고르면 인식할 때 참고합니다. 다른 언어도 감지할 수 있습니다.</p><label>주로 듣는 언어<select id="hint"></select></label><p>언어 선택은 다음 실시간 연결부터 적용됩니다. 예시는 언어와 무관하게 볼 수 있습니다.</p><button class="primary close">완료</button></dialog>
+<dialog id="setup"><h2>실시간 번역</h2>
+  <div id="offline"><p>브라우저에서는 가상 대화로 화자 필터와 자막 넘기기를 체험할 수 있습니다.</p><p>실시간 번역은 Even 앱에서 G2를 연결한 뒤 실행하세요. Soniox 개인 키와 인터넷 연결이 필요합니다.</p><button class="primary close">예시로 돌아가기</button></div>
+  <form id="live" hidden autocomplete="off">
+    <p id="chosen"></p>
+    <p>안경 마이크가 받은 소리는 한국어 대화까지 포함해 Soniox로 전송됩니다. 한국어는 인식 후 자막에서만 제외합니다. 서비스 사용료와 데이터 요금이 발생할 수 있습니다.</p>
+    <label>Soniox API 키<input id="key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="개인 임시 키 권장"></label>
+    <p>키와 음성 파일을 앱에 저장하지 않습니다. PC 발급 도구로 만든 임시 키는 5분 이내에 한 번, 최대 10분간 쓸 수 있습니다.</p>
+    <p>자막은 최근 50개만 메모리에 남습니다. 새 대화가 인식되면 이전 자막은 지워집니다.</p>
+    <label class="accept"><input type="checkbox" required id="ok">내가 참여하는 대화이며 참석자가 음성 전송과 번역에 동의했습니다.</label>
+    <div class="row"><button type="button" class="close">취소</button><button class="primary" type="submit">번역 시작</button></div>
+  </form>
+</dialog>
+<dialog id="recap"><h2>핵심만 다시 보기</h2><p>숫자·시간·장소 등 주요 표현과 마지막 두 자막을 모았습니다. 선택한 화자의 확정 자막에서만 가져옵니다.</p><div id="points"></div><button class="primary close">닫기</button></dialog>
+<dialog id="erase"><h2>기록을 지울까요?</h2><p>현재 대화의 모든 자막을 지웁니다. 지운 기록은 복구할 수 없습니다.</p><div class="row"><button class="close">취소</button><button id="eraseNow" class="primary">전체 삭제</button></div></dialog>
+<script type="module" src="./main.js"></script>
+</body></html>
