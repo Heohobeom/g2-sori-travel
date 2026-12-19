@@ -1,0 +1,10 @@
+{
+ "package_id":"io.github.heohobeom.sorivoice",
+ "name":"Sori Voice",
+ "version":"0.2.0",
+ "edition":"202601",
+ "min_sdk_version":"0.0.16",
+ "entrypoint":"index.html",
+ "permissions":[{"name":"g2-microphone","desc":"동의 후 안경 음성을 기기 안에서만 분석해 두 화자를 구분합니다."}],
+ "supported_languages":["ko"]
+}

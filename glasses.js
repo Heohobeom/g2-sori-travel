@@ -19,7 +19,10 @@ export async function attachBridge(bridge,read,action,status,bounds={},ready) {
     queue = queue.then(async () => {
       if(last && !force){
         const next=values()
-        for(let i=0;i<next.length;i++){
+        // Switching speakers and text separately can temporarily attribute
+        // a sentence to the wrong person. Commit a changed pair together.
+        if(next.filter((value,i)=>value!==last[i]).length>1)last=null
+        for(let i=0;last&&i<next.length;i++){
           if(last[i]===next[i])continue
           const update=new TextContainerUpgrade({...ids[i],content:next[i]})
           let sent

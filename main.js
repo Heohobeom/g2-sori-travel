@@ -1,4 +1,6 @@
-import {createIcons, AudioLines, CircleHelp, ChevronUp, ChevronDown, ListFilter, Trash2, RefreshCw, Mic, Square} from 'lucide'
+import {createIcons, AudioLines, CircleHelp, ChevronUp, ChevronDown, ListFilter, Trash2, RefreshCw, Mic, Square, Play} from 'lucide'
+import {createPace,exercise,readingTime} from './pace.js'
+import {readTranslation} from './import.js'
 import {connect} from './glasses.js'
 import {createCaptions} from './captions.js'
 import {createStream} from './stream.js'
@@ -22,7 +24,28 @@ const scenes=[samples,[
 const status={connecting:'연결 중',waiting:'수신 대기',live:'번역 중',stalled:'수신 지연',delayed:'응답 지연'}
 let bridge,session,scene=0,refresh=()=>{},renderTimer,locked=false
 const isStatic=location.hostname.endsWith('.github.io')
-createIcons({icons:{AudioLines,CircleHelp,ChevronUp,ChevronDown,ListFilter,Trash2,RefreshCw,Mic,Square}})
+const basic=__BASIC__||isStatic
+const pacer=createPace()
+let waking,replay,readId=0
+createIcons({icons:{AudioLines,CircleHelp,ChevronUp,ChevronDown,ListFilter,Trash2,RefreshCw,Mic,Square,Play}})
+if(basic){
+  $('guide').querySelectorAll('p')[3].textContent='기본 번역은 Even 앱에서 시작하세요. 이 버전에서는 가상 대화와 가져온 기록의 자막만 표시합니다.'
+  $('setup').hidden=true
+  $('guide').querySelectorAll('p')[2].textContent='A와 B는 예시 또는 기록에 적힌 화자입니다. 화자 표시가 없으면 물음표로 표시합니다.'
+}
+function paint(){
+  clearTimeout(waking)
+  const now=performance.now()
+  s.screen=null
+  if((session||replay)&&s.anchor==null){
+    s.screen=pacer.update(visible(s),now,$('speed').value)
+    if(s.screen.wake)waking=setTimeout(paint,Math.max(10,Math.ceil(s.screen.wake-now)))
+  }
+  frame(s).forEach((text,i)=>$('h'+i).textContent=text)
+  $('prev').disabled=!(current(s).older||s.screen?.idle)
+  $('next').disabled=$('latest').disabled=s.anchor==null&&!s.screen?.idle
+  refresh()
+}
 function notice(text=''){
   $('message').textContent=text
   $('message').hidden=!text
@@ -41,6 +64,7 @@ function item(r,tag){
     line.setAttribute('aria-current',String(current(s).row?.id===r.id))
     line.onclick=()=>{
       s.anchor=r.id===visible(s).at(-1)?.id?null:r.id
+      if(s.anchor==null)pacer.reset()
       render()
       window.scrollTo(0,0)
     }
@@ -51,20 +75,22 @@ function render(){
   clearTimeout(renderTimer)
   renderTimer=0
   reconcile(s)
-  const {row,older,total}=current(s)
-  frame(s).forEach((text,i)=>$('h'+i).textContent=text)
-  $('pair').textContent=(labels[s.mode==='demo'?s.rows[0]?.lang:s.hint]||'자동 감지')+' → 한국어'
-  $('prev').disabled=!older
-  $('next').disabled=$('latest').disabled=s.anchor==null
+  const {row,total}=current(s)
+  $('pair').textContent=s.mode==='import'||replay?.prior?.mode==='import'?'가져온 기록':(labels[s.mode==='demo'||replay?s.rows[0]?.lang:s.hint]||'자동 감지')+' → 한국어'
   $('focus').disabled=!s.focus&&(!row||row.speaker==='?')
   $('focus').textContent=s.focus?'전체로 돌아가기':row&&row.speaker!=='?'?speakerName(row.speaker)+'만 보기':'화자 미확인'
-  $('language').disabled=!!session
-  $('start').hidden=$('demo').hidden=!!session
+  $('language').disabled=!!session||!!replay||basic||s.mode==='import'
+  $('basic').hidden=$('demo').hidden=!!session||!!replay
+  $('start').hidden=basic||!!session||!!replay
+  $('play').hidden=!!session
+  $('play').querySelector('span').textContent=replay?'재생 종료':s.mode==='import'?'기록 재생':'속도 시험'
   $('start').disabled=locked
   $('stop').hidden=!session
-  $('clear').disabled=!s.rows.length||!!session
+  $('clear').disabled=!s.rows.length||!!session||!!replay
   $('summary').disabled=!total
-  $('info').textContent=s.mode==='demo'?'가상 대화입니다. 안경을 한 번 탭하면 현재 화자만 볼 수 있어요.':
+  $('info').textContent=replay?'재생 중 · +숫자는 두 자막 사이의 문장 수입니다. 지난 자막은 목록에서 볼 수 있습니다.':
+    s.mode==='import'?'가져온 기록 · 화자 표시가 없으면 ?로 보입니다. 자동으로 화자를 추정하지 않습니다.':
+    s.mode==='demo'?'가상 대화입니다. 안경을 한 번 탭하면 현재 화자만 볼 수 있어요.':
     session?'한국어 자막 제외 · 화자 선택 중에도 주변 음성이 Soniox에 전송됩니다.':
     '기록은 메모리에만 남습니다. 새 번역을 시작하면 지워집니다.'
   $('demo').lastChild.textContent=s.mode==='demo'?'다른 예시':'예시 보기'
@@ -81,6 +107,7 @@ function render(){
       b.onclick=()=>{
         s.focus=name
         s.anchor=null
+        pacer.reset()
         render()
         $('speakers').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
       }
@@ -108,10 +135,12 @@ function render(){
     pos++
   }
   previous.forEach(el=>el.remove())
-  refresh()
+  paint()
 }
 function action(kind){
+  if(!s.anchor&&s.screen?.idle&&kind==='next'){pacer.reset();render();return}
   act(s,kind)
+  if(s.anchor==null)pacer.reset()
   render()
 }
 function loadDemo(){
@@ -122,7 +151,7 @@ function loadDemo(){
 }
 for(const id of ['prev','next'])$(id).onclick=()=>action(id)
 $('focus').onclick=()=>action('tap')
-$('latest').onclick=()=>{s.anchor=null;render()}
+$('latest').onclick=()=>{s.anchor=null;pacer.reset();render()}
 $('demo').onclick=()=>{
   if(s.mode!=='demo'&&s.rows.length&&!confirm('지금 자막을 모두 지우고 예시를 볼까요?'))return
   scene=(scene+1)%scenes.length
@@ -169,7 +198,7 @@ $('start').onclick=()=>{
   $('setup').showModal()
 }
 $('setup').onclose=()=>$('live').reset()
-$('live').onsubmit=e=>{
+if(!__BASIC__)$('live').onsubmit=e=>{
   e.preventDefault()
   if(!bridge||isStatic||session||locked||!$('ok').checked||!$('key').value.trim())return
   const caps=createCaptions()
@@ -204,6 +233,7 @@ $('live').onsubmit=e=>{
   $('live').reset()
   $('setup').close()
   session=active
+  pacer.reset()
   Object.assign(s,{mode:'live',status:'연결 중',rows:[],focus:null,anchor:null})
   $('stop').disabled=false
   render()
@@ -222,4 +252,82 @@ loadDemo()
 if(!isStatic)connect(()=>frame(s),action,text=>{$('device').textContent=text},layout,b=>{bridge=b})
   .then(update=>{refresh=update;refresh()})
   .catch(()=>{$('device').textContent='G2 연결 확인 필요'})
+
+$('speed').onchange=()=>{pacer.reset();paint()}
+function finishReplay(){
+  if(!replay)return
+  clearTimeout(replay.timer)
+  Object.assign(s,replay.prior)
+  replay=null
+  notice(replayNotice())
+  pacer.reset()
+  render()
+}
+function replayNotice(){
+  return s.mode==='import'?'기록 재생을 마쳤습니다. 표시 시간을 바꿔 다시 볼 수 있어요.':'속도 시험을 마쳤습니다.'
+}
+$('play').onclick=()=>{
+  if(session)return
+  if(replay)return finishReplay()
+  const imported=s.mode==='import'
+  let elapsed=0
+  const events=imported?s.rows.map(r=>{
+    const t=elapsed
+    elapsed+=readingTime(r.text,$('speed').value)+250
+    return [t,r.speaker,r.text,r.lang]
+  }):exercise
+  replay={prior:{...s}}
+  Object.assign(s,{mode:'replay',focus:null,anchor:null,rows:[]})
+  pacer.reset()
+  notice(imported?'읽기 속도에 맞춰 재생합니다. 원래 녹음 시간과 다를 수 있습니다.':'가상 식당 대화 · 빠른 말차례와 마지막 침묵을 확인하세요.')
+  function show(i){
+    if(!replay)return
+    const [at,speaker,text,lang]=events[i]
+    s.rows.push({id:i+1,speaker,text,lang:lang??'zh',partial:false})
+    render()
+    const next=events[i+1]
+    replay.timer=next?setTimeout(()=>show(i+1),next[0]-at):setTimeout(finishReplay,8500)
+  }
+  window.scrollTo(0,0)
+  show(0)
+}
+$('basic').onclick=()=>{
+  if(!session&&!replay)$('importer').showModal()
+}
+$('importer').onclose=()=>{
+  readId++
+  $('source').value=$('file').value=$('problem').textContent=''
+  $('allLines').checked=$('tags').checked=false
+  $('read').disabled=false
+}
+$('source').oninput=()=>{readId++;$('read').disabled=false}
+$('file').onchange=async()=>{
+  const file=$('file').files[0]
+  if(!file)return
+  const id=++readId
+  $('read').disabled=true
+  $('problem').textContent=''
+  try{
+    if(!/\.txt$/i.test(file.name)||file.size>400000)throw Error()
+    const text=await file.text()
+    if(id!==readId)return
+    if(text.length>100000||/[\u0000\uFFFD]/u.test(text))throw Error()
+    $('source').value=text
+  }catch{
+    if(id===readId){$('source').value='';$('problem').textContent='UTF-8 TXT 파일을 400KB, 10만 자 이하로 선택하세요.'}
+  }finally{if(id===readId){$('read').disabled=false;$('file').value=''}}
+}
+$('read').onclick=()=>{
+  if(session||replay)return
+  try{
+    const result=readTranslation($('source').value,{all:$('allLines').checked,labels:$('tags').checked})
+    if(s.mode!=='demo'&&s.rows.length&&!confirm('현재 자막을 지우고 번역 기록을 열까요?'))return
+    const names=Object.entries(result.names).map(([id,label])=>speakerName(id)+' = '+label)
+    Object.assign(s,{mode:'import',focus:null,anchor:null,rows:result.rows})
+    $('importer').close()
+    notice([result.truncated?'총 '+result.total+'개 중 최근 50개 표시':'기록 '+result.total+'개',...names].join(' · '))
+    render()
+    window.scrollTo(0,0)
+  }catch(e){$('problem').textContent=e.message}
+}
 

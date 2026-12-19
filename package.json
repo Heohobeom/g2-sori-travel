@@ -1,10 +1,13 @@
 {
   "name": "g2-sori-travel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "pack:voice": "vite build voice --base ./ --outDir ../dist-voice --emptyOutDir && evenhub pack voice.json dist-voice --sdk-ver 0.0.16 -o sori-voice.ehpk",
+    "check:voice": "node voice/check.mjs",
+    "pack:basic": "vite build --mode basic && evenhub pack basic.json dist-basic --sdk-ver 0.0.16 -o sori-basic.ehpk",
     "build": "vite build",
     "pack": "npm run build && evenhub pack app.json dist --sdk-ver 0.0.16 -o sori-travel.ehpk",
     "test": "node --test",
@@ -13,11 +16,12 @@
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "0.0.16",
-    "lucide": "1.94.0"
+    "lucide": "1.94.0",
+    "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
     "@evenrealities/evenhub-cli": "0.3.1",
-    "vite": "8.4.4",
-    "playwright-core": "1.66.1"
+    "playwright-core": "1.66.1",
+    "vite": "8.4.4"
   }
 }

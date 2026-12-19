@@ -21,6 +21,8 @@ h2{font-size:19px;margin-right:auto}
 .title{justify-content:space-between;margin:18px 0 12px}
 #language{color:var(--green);gap:4px}
 #language svg{width:16px}
+#language:disabled{opacity:1;color:var(--muted)}
+#language:disabled svg,footer:not(:has(button:not([hidden]))){display:none}
 .hud{background:#081510;color:#a3ff9b;border-radius:17px;padding:18px 20px;min-height:184px;touch-action:pan-x pinch-zoom}
 .top{justify-content:space-between;font-size:13px;letter-spacing:0;color:#8acd90;margin-bottom:17px;font-variant-numeric:tabular-nums}
 .line{display:grid;grid-template-columns:23px 1fr;font-size:clamp(17px,4.8vw,22px);letter-spacing:-.032em;line-height:1.37;min-height:2.74em;font-weight:550;overflow-wrap:anywhere}
@@ -58,3 +60,16 @@ select,input[type=password]{display:block;margin-top:7px;width:100%;font-size:16
 input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--green)}
 @media(max-width:350px){body{padding-inline:12px}#focus{flex:4;font-size:13px}nav button{padding:0 4px}.hud{padding:16px}}
 @media(max-height:500px){footer{position:static;transform:none;padding:10px 0}body{padding-bottom:8px}}
+.pace{justify-content:space-between;border-top:1px solid var(--line);padding:6px 0 10px;gap:6px}
+.pace label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.pace select{margin:0;background:var(--paper);font-size:14px;color:var(--ink);width:auto;padding:10px 5px}
+#play{font-size:14px;color:var(--green);padding-left:3px}
+#play svg{width:15px}
+#importer input[type=file],textarea{display:block;width:100%;margin:8px 0 16px;font:inherit;color:inherit}
+textarea{padding:12px;resize:vertical;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+#importer input::file-selector-button{padding:10px;border:0;border-radius:8px;background:var(--bg);color:var(--ink);margin-right:10px}
+#importer .accept{margin-top:10px}
+#problem{color:var(--green);font-weight:600}
+footer:has(#start:not([hidden])) button{font-size:14px;padding:0 6px}
+footer:has(#start:not([hidden])) svg{display:none}
+.hud .line span{white-space:pre-line}

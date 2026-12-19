@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Sori Voice · 화자 구분 실험</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+header strong{font-size:20px}main{padding-top:22px}.hud{margin-top:12px}.line{grid-template-columns:40px 1fr;align-items:center}.line b{font-size:22px}.line span{font-variant-numeric:tabular-nums}
+h2{margin-top:18px}input[type=file]{display:block;max-width:100%;font-size:14px;margin:12px 0}input::file-selector-button{padding:12px;border:0;border-radius:9px;background:var(--paper);color:var(--ink);margin-right:10px}
+a{color:var(--green)}button.primary{width:100%;padding:12px;margin:10px 0}.accept{margin:14px 0}ol{padding-left:24px}li{padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+</style></head>
+<body>
+<header><strong>Sori Voice</strong><span id="device">브라우저 · 파일만</span></header>
+<main>
+<h1>두 사람 구분하기</h1>
+<section class="hud" aria-label="안경 미리보기">
+<div class="row top"><span id="h0">화자 구분 · 실험</span><span id="h1"></span></div>
+<div class="line dim"><b id="h2"></b><span id="h3"></span></div>
+<div class="line"><b id="h4"></b><span id="h5">모델을 선택하세요.</span></div>
+</section>
+<p id="state" role="status">말이 끝나면 A 또는 B와 시간을 표시합니다. 짧거나 모호한 말은 ?로 남깁니다. 번역은 제공하지 않습니다.</p>
+<button hidden id="stop" class="primary">중지</button>
+<div id="form">
+<h2>1. 음성 모델 열기</h2>
+<p><a href="https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx" target="_blank" rel="noreferrer">CAM++ 모델 다운로드</a> · 28.3 MB<br>받아 둔 파일을 선택하면 기기 안에서 처리합니다.</p>
+<input id="model" aria-label="CAM++ 모델" type="file" accept=".onnx">
+<h2>2. 음성 선택</h2>
+<p>G2가 연결되면 안경 마이크로 시험할 수 있습니다. 또는 16kHz 모노 16비트 PCM WAV 파일을 선택하세요. 최대 10분까지 지원합니다.</p>
+<input id="wav" type="file" accept=".wav,audio/wav" aria-label="시험할 WAV">
+<label class="accept"><input id="consent" type="checkbox">참여자 모두 음성 분석에 동의했습니다.</label>
+<button id="mic" hidden class="primary">G2 마이크 시작</button>
+<button id="file" class="primary" disabled>파일 분석</button>
+</div>
+<h2>최근 발화</h2>
+<ol id="events" reversed></ol>
+<button id="clear">기록 지우기</button>
+<p>음성이나 화자 정보를 서버로 보내지 않습니다. 화면을 벗어나면 분석이 중지됩니다. 겹쳐 말하거나 주변 소음이 큰 곳에서는 사람이 잘못 표시될 수 있습니다.</p>
+</main>
+<script type="module" src="./main.js"></script>
+</body></html>

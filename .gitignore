@@ -1,5 +1,10 @@
 node_modules/
 dist/
+dist-basic/
+dist-voice/
+__pycache__/
+*.wav
+*.onnx
 *.ehpk
 .env*
 *.local
