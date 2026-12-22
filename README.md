@@ -1,6 +1,6 @@
 # Sori · Even G2 여행 자막과 화자 구분
 
-[자막 속도 시험](https://heohobeom.github.io/g2-sori-travel/) · [기기 내 화자 구분 시험](https://heohobeom.github.io/g2-sori-travel/voice/) · [0.2.0 개발자 패키지](https://github.com/Heohobeom/g2-sori-travel/releases/tag/v0.2.0)
+[자막 속도 시험](https://heohobeom.github.io/g2-sori-travel/) · [기기 내 화자 구분 시험](https://heohobeom.github.io/g2-sori-travel/voice/) · [0.2.1 개발자 패키지](https://github.com/Heohobeom/g2-sori-travel/releases/tag/v0.2.1) · [사용성 점검 결과](qa/usability.md)
 
 여행 중 중국어를 한국어로 보려면 **Even 앱의 기본 번역**을 먼저 사용하세요. [제조사 안내](https://www.evenrealities.com/ko-KR/blogs/buyers-guide/ai-glasses-price/)에 따르면 G2 소유자는 추가 구독료 없이 쓸 수 있습니다. [인터넷 연결](https://www.evenrealities.com/translation-glasses)이 필요하고 데이터 요금은 별도입니다. 링 없이 터치패드로 조작할 수 있습니다. [사용법과 대안](free-options.md)
 
@@ -11,6 +11,10 @@
 | Sori Travel | G2 음성을 Soniox로 보내 실시간 한국어 번역과 화자 구분을 함께 처리 | [Soniox API 사용료](https://soniox.com/pricing). 마이크·네트워크 사용 |
 
 세 가지는 독립 실행합니다. 기본 번역의 실시간 결과를 외부 앱에 전달하는 인터페이스는 확인한 Even Hub SDK 0.0.16에서 찾지 못했습니다. 두 앱이 동시에 마이크를 쓸 수 있는지도 확인하지 못했습니다. Sori의 표시 시간 설정은 Even 기본 번역에 적용되지 않습니다.
+
+## 0.2.1에서 달라진 점
+
+지난 자막을 읽는 중에는 자동으로 예시 화면으로 돌아가지 않습니다. 기록 재생 중 속도를 바꾸면 현재 문장의 남은 시간부터 조정합니다. Voice는 화면 아래에 마이크 중지 버튼을 고정하고 크기가 맞지 않는 모델을 선택하면 즉시 안내합니다.
 
 ## 무료 화자 구분 시험
 
@@ -25,7 +29,7 @@
 
 ## 기본 번역 기록과 표시 시간
 
-[Even 앱의 번역 → 기록](https://support.evenrealities.com/hc/ko-kr/articles/14273831059983-%EB%B2%88%EC%97%AD)에서 TXT를 내보내고 Basic의 **기본 번역 기록**에서 열거나 붙여 넣으세요. 기본 설정은 한글이 있는 줄을 고릅니다. 한글이 없는 가격이나 주소는 모든 줄 포함으로 확인하세요. 실제 내보내기 서식과 앱 버전별 호환성은 미검증입니다.
+[Even 앱의 번역 → 기록](https://support.evenrealities.com/hc/ko-kr/articles/14273831059983-%EB%B2%88%EC%97%AD)에서 TXT를 내보내고 Basic의 **번역 기록 열기**에서 열거나 붙여 넣으세요. 기본 설정은 한글이 있는 줄을 고릅니다. 한글이 없는 가격이나 주소는 모든 줄 포함으로 확인하세요. 실제 내보내기 서식과 앱 버전별 호환성은 미검증입니다.
 
 화자 표시 사용을 켜면 줄 앞의 `화자 A:`, `[Speaker 1]` 같은 명시적인 표기를 읽습니다. 표기가 없으면 ?로 남깁니다. 목소리나 화자 정보가 없는 번역문에서 실제 화자를 복원할 수 없습니다. 재생 시각은 읽기 속도에 맞춰 생성합니다.
 
@@ -68,6 +72,7 @@ npm run pack
 npm run pack:basic
 npm run pack:voice
 npm run check
+npm run check:usability
 node qa/pace.mjs
 ```
 

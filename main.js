@@ -114,7 +114,7 @@ function render(){
       return b
     }))
   }
-  $('speakers').hidden=!s.rows.length&&!s.focus
+  $('speakers').hidden=!s.focus&&names.size<2
   // Keep existing DOM nodes stable while the user is reading older lines.
   const history=$('rows')
   const previous=new Map(Array.from(history.children).map(el=>[el.dataset.id,el]))
@@ -253,7 +253,11 @@ if(!isStatic)connect(()=>frame(s),action,text=>{$('device').textContent=text},la
   .then(update=>{refresh=update;refresh()})
   .catch(()=>{$('device').textContent='G2 연결 확인 필요'})
 
-$('speed').onchange=()=>{pacer.reset();paint()}
+$('speed').onchange=()=>{
+  pacer.reset()
+  paint()
+  replay?.reschedule?.()
+}
 function finishReplay(){
   if(!replay)return
   clearTimeout(replay.timer)
@@ -270,23 +274,36 @@ $('play').onclick=()=>{
   if(session)return
   if(replay)return finishReplay()
   const imported=s.mode==='import'
-  let elapsed=0
-  const events=imported?s.rows.map(r=>{
-    const t=elapsed
-    elapsed+=readingTime(r.text,$('speed').value)+250
-    return [t,r.speaker,r.text,r.lang]
-  }):exercise
+  const events=imported?visible(s).map(r=>[0,r.speaker,r.text,r.lang]):exercise
+  if(!events.length)return
   replay={prior:{...s}}
   Object.assign(s,{mode:'replay',focus:null,anchor:null,rows:[]})
   pacer.reset()
-  notice(imported?'읽기 속도에 맞춰 재생합니다. 원래 녹음 시간과 다를 수 있습니다.':'가상 식당 대화 · 빠른 말차례와 마지막 침묵을 확인하세요.')
+  notice(imported?'선택한 기록을 읽기 속도에 맞춰 재생합니다.':'가상 식당 대화 · 자막을 읽기 편한 속도로 조절하세요.')
+  function complete(){
+    if(!replay)return
+    if(s.anchor!=null){
+      notice('마지막 문장입니다. 재생 종료를 누르면 원래 화면으로 돌아갑니다.')
+      return
+    }
+    finishReplay()
+  }
   function show(i){
     if(!replay)return
     const [at,speaker,text,lang]=events[i]
     s.rows.push({id:i+1,speaker,text,lang:lang??'zh',partial:false})
     render()
     const next=events[i+1]
-    replay.timer=next?setTimeout(()=>show(i+1),next[0]-at):setTimeout(finishReplay,8500)
+    replay.reschedule=null
+    if(!next){replay.timer=setTimeout(complete,8500);return}
+    if(!imported){replay.timer=setTimeout(()=>show(i+1),next[0]-at);return}
+    const start=performance.now()
+    replay.reschedule=()=>{
+      clearTimeout(replay.timer)
+      const remaining=readingTime(text,$('speed').value)+250-(performance.now()-start)
+      replay.timer=setTimeout(()=>show(i+1),Math.max(0,remaining))
+    }
+    replay.reschedule()
   }
   window.scrollTo(0,0)
   show(0)

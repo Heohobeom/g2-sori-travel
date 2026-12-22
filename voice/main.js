@@ -11,11 +11,33 @@ const hash='e6af4d4c444f3dab01d991bb9b7d5af98eb979e329f6c8880a19d5553561ed25'
 const $=id=>document.getElementById(id)
 const hud=()=>Array.from({length:6},(_,i)=>$('h'+i).textContent||' ')
 let bridge, busy, blocked=false, refresh=()=>{}, events=[]
+const modelSize=28281139
+function guide(){
+ const model=$('model').files[0],file=$('wav').files[0]
+ const badModel=model&&model.size!==modelSize
+ const badFile=file&&(!/\.wav$/i.test(file.name)||file.size>19201024||file.size<44)
+ $('modelError').textContent=badModel?'CAM++ 모델이 아닙니다. 위의 모델 받기로 내려받은 파일을 선택하세요.':''
+ $('wavError').textContent=badFile?'10분 이내의 WAV 파일을 다시 선택하세요.':''
+ $('model').setAttribute('aria-invalid',String(!!badModel))
+ $('wav').setAttribute('aria-invalid',String(!!badFile))
+ const mic=bridge&&!blocked
+ if(!busy&&!events.length&&!blocked){
+  const next=badModel?'음성 모델을 다시 선택하세요.':!model?'먼저 음성 모델을 선택하세요.':
+   !mic&&(!file||badFile)?'WAV 파일을 선택하세요.':
+   !$('consent').checked?'참여자 동의를 확인하세요.':mic?'마이크를 시작할 수 있습니다.':'파일 분석을 누르세요.'
+  $('h5').textContent=next
+  refresh()
+ }
+ controls()
+}
 function controls(){
- const ready=$('consent').checked&&$('model').files.length&&!busy
+ const ready=$('consent').checked&&$('model').files[0]?.size===modelSize&&!busy
  $('mic').hidden=!bridge||blocked
  $('mic').disabled=!ready
- $('file').disabled=!ready||!$('wav').files.length
+ $('file').disabled=!ready||!$('wav').files.length||$('wav').getAttribute('aria-invalid')==='true'
+ $('file').hidden=!!bridge&&!blocked&&!$('wav').files.length
+ $('results').hidden=!events.length
+ document.querySelector('.hud').classList.toggle('idle',!busy&&!events.length)
  $('form').hidden=!!busy
  $('stop').hidden=!busy
  $('clear').disabled=!!busy||!events.length
@@ -40,13 +62,18 @@ function cancel(){
  busy.cancelled=true
  busy.wake?.()
 }
-for(const id of ['model','wav','consent'])$(id).onchange=controls
-$('clear').onclick=()=>{reset();render('대기');say('기록을 지웠습니다.')}
+for(const id of ['model','wav','consent'])$(id).onchange=guide
+$('clear').onclick=()=>{reset();render('대기');guide();say('기록을 지웠습니다.')}
 $('stop').onclick=cancel
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
 window.addEventListener('pagehide',cancel)
 if(!location.hostname.endsWith('.github.io'))connect(hud,kind=>{if(kind==='tap')cancel()},
- text=>{$('device').textContent=text},layout,b=>{bridge=b;controls()})
+ text=>{$('device').textContent=text},layout,b=>{
+  bridge=b
+  $('sourceTitle').textContent='2. 안경 마이크 또는 파일'
+  $('sourceHelp').textContent='마이크를 쓸 때는 파일을 건너뛰세요. 파일은 10분 이내의 16kHz 모노 16비트 PCM WAV를 지원합니다.'
+  guide()
+ })
  .then(fn=>{refresh=fn;refresh()}).catch(()=>{$('device').textContent='G2 연결 확인 필요'})
 controls()
 
@@ -56,6 +83,8 @@ async function analyze(mic){
  if(!model||(!mic&&!wav))return
  const job=busy={cancelled:false}
  reset()
+ window.scrollTo(0,0)
+ $('stop').textContent='준비 취소'
  say('모델을 확인하고 있습니다.')
  render('준비','모델을 여는 중')
  let net,unsub,requested=false,deadline,detector,problem='',pending=Promise.resolve(),count=0
@@ -91,7 +120,7 @@ async function analyze(mic){
   }).catch(()=>{if(!job.cancelled)fail('음성 분석에 실패했습니다.')}).finally(()=>{count--;turn.samples?.fill(0)})
  }
  try{
-  if(model.size!==28281139)throw Error('지정된 CAM++ 모델을 선택하세요.')
+  if(model.size!==modelSize)throw Error('지정된 CAM++ 모델을 선택하세요.')
   const bytes=new Uint8Array(await model.arrayBuffer())
   if(!crypto.subtle)throw Error('이 환경에서는 모델을 검증할 수 없습니다.')
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -105,6 +134,8 @@ async function analyze(mic){
    const audio=wave(await wav.arrayBuffer())
    if(!audio||audio.length>19200000)throw Error('16kHz 모노 16비트 PCM WAV를 선택하세요.')
    say('파일을 기기에서 분석하고 있습니다.')
+   $('stop').textContent='파일 분석 중지'
+   render(title,'음성을 확인하고 있습니다.')
    for(let i=0;i<audio.length&&!job.cancelled;i+=32000){
     detector.push(audio.subarray(i,i+32000))
     await pending
@@ -139,6 +170,7 @@ async function analyze(mic){
   if(!ok)throw Error('G2 마이크 권한을 확인하세요.')
   watchdog()
   say('안경 마이크 작동 중 · 안경을 한 번 탭하거나 중지를 누르세요.')
+  $('stop').textContent='마이크 중지'
   render(title,'말이 끝나기를 기다립니다.')
   await done
  }catch(e){
@@ -161,6 +193,8 @@ async function analyze(mic){
   $('consent').checked=false
   render(blocked?'마이크 확인':'종료',events.length?' ':'표시할 발화가 없습니다.')
   say(problem||(events.length?'분석 종료 · ?는 화자 미확인입니다.':'분석을 종료했습니다.'))
+  if(!events.length&&!blocked)guide()
+  window.scrollTo(0,0)
  }
 }
 $('file').onclick=()=>analyze(false)

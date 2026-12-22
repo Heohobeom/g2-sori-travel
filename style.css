@@ -35,7 +35,7 @@ nav button{background:var(--paper);flex:1}
 .history .row{gap:2px}
 #summary,#clear{font-size:13px;color:var(--muted)}
 #speakers{gap:6px;overflow-x:auto;margin:4px -3px 8px;padding:3px}
-#speakers button{border-radius:20px;padding:0 16px;min-height:37px;white-space:nowrap;background:var(--paper)}
+#speakers button{border-radius:22px;padding:0 16px;min-height:44px;white-space:nowrap;background:var(--paper)}
 #speakers button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #rows button,#points div{display:flex;width:100%;align-items:baseline;justify-content:start;text-align:left;gap:10px;border-radius:0;padding:13px 3px;border-bottom:1px solid var(--line);font-weight:400;font-size:16px;overflow-wrap:anywhere}
 #rows button[aria-current=true]{font-weight:600}
@@ -56,13 +56,13 @@ dialog button:not(.primary){background:var(--bg)}
 dialog .primary{width:100%}
 dialog button{margin-top:17px}
 select,input[type=password]{display:block;margin-top:7px;width:100%;font-size:16px;padding:12px;background:var(--bg);border-radius:9px}
-.accept{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.accept{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}
 input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--green)}
 @media(max-width:350px){body{padding-inline:12px}#focus{flex:4;font-size:13px}nav button{padding:0 4px}.hud{padding:16px}}
 @media(max-height:500px){footer{position:static;transform:none;padding:10px 0}body{padding-bottom:8px}}
 .pace{justify-content:space-between;border-top:1px solid var(--line);padding:6px 0 10px;gap:6px}
 .pace label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
-.pace select{margin:0;background:var(--paper);font-size:14px;color:var(--ink);width:auto;padding:10px 5px}
+.pace select{margin:0;background:var(--paper);font-size:14px;color:var(--ink);width:auto;padding:10px 5px;min-height:44px}
 #play{font-size:14px;color:var(--green);padding-left:3px}
 #play svg{width:15px}
 #importer input[type=file],textarea{display:block;width:100%;margin:8px 0 16px;font:inherit;color:inherit}

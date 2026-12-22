@@ -1,6 +1,6 @@
 {
   "name": "g2-sori-travel",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "pack": "npm run build && evenhub pack app.json dist --sdk-ver 0.0.16 -o sori-travel.ehpk",
     "test": "node --test",
     "check": "node check.mjs",
+    "check:usability": "node qa/usability.mjs",
     "key": "node temporary-key.mjs"
   },
   "dependencies": {

@@ -1,0 +1,163 @@
+{
+    "bundle":  "index-C1OzkeI-.js",
+    "sha256":  "B11B320423127BB88C2126C70D12C65C3675A40FEED754C64D5F617ECB8FE5EB",
+    "demoText":  [
+                     "12월 21일이 아니라 12월 23일 오후 다섯 시에 출발합니다.",
+                     "현금으로 결제하시면 통행료는 128,500원입니다. 환불은 안돼요",
+                     "지금 예약하시면 내일 아침 7시 40분 기차를 탈 수 있습니다.",
+                     "네, 그렇지만 아무 때나 표를 취소할 수 있는 건 아닙니다.",
+                     "미리예약하신객실은무료취소가불가능합니다당일취소엔숙박료전액이청구됩니다",
+                     "모두결제하실때영수증과여권을함께보여주시면즉시세금환급을받으실수있답니다"
+                 ],
+    "rawFrames":  {
+                      "dense":  "2D0B30B707FC057DB0E49A7970B54E3C6D7BC45A0CD17B21D6D78E6358BC95F5",
+                      "previous":  "FDEC88EA79595B630C1C9111624944B93CBCFF32F0A9CC7074E336540481D787",
+                      "natural":  "5BF990BB79E5C4C82AE4E772FBAA5D51BE9D5A16C12DF262DB1B595C8DA6BD8C",
+                      "numbers-previous":  "20531F3E89AD22660E27EB1474F6409CD70380B7B8DE63EC176491288F8E8CEE",
+                      "numbers":  "5FD122E0E43A6DF9F70ADDA53F5CB3FA2BC5E616B1819D9A5551282602D13B6A"
+                  },
+    "trials":  [
+                   {
+                       "action":  "down",
+                       "elapsedMs":  112,
+                       "samples":  6,
+                       "firstTargetMs":  41,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  107,
+                       "samples":  7,
+                       "firstTargetMs":  27,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  112,
+                       "samples":  7,
+                       "firstTargetMs":  26,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  108,
+                       "samples":  7,
+                       "firstTargetMs":  20,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  106,
+                       "samples":  7,
+                       "firstTargetMs":  54,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  110,
+                       "samples":  7,
+                       "firstTargetMs":  57,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  111,
+                       "samples":  7,
+                       "firstTargetMs":  56,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  109,
+                       "samples":  7,
+                       "firstTargetMs":  35,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  106,
+                       "samples":  5,
+                       "firstTargetMs":  41,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  107,
+                       "samples":  7,
+                       "firstTargetMs":  24,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  109,
+                       "samples":  7,
+                       "firstTargetMs":  26,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  111,
+                       "samples":  7,
+                       "firstTargetMs":  25,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  107,
+                       "samples":  6,
+                       "firstTargetMs":  46,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  110,
+                       "samples":  7,
+                       "firstTargetMs":  26,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  109,
+                       "samples":  6,
+                       "firstTargetMs":  47,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  110,
+                       "samples":  6,
+                       "firstTargetMs":  30,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  110,
+                       "samples":  7,
+                       "firstTargetMs":  40,
+                       "other":  0
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  106,
+                       "samples":  7,
+                       "firstTargetMs":  52,
+                       "other":  0
+                   },
+                   {
+                       "action":  "down",
+                       "elapsedMs":  109,
+                       "samples":  4,
+                       "firstTargetMs":  77,
+                       "other":  1
+                   },
+                   {
+                       "action":  "up",
+                       "elapsedMs":  110,
+                       "samples":  7,
+                       "firstTargetMs":  25,
+                       "other":  0
+                   }
+               ],
+    "otherFrames":  1,
+    "restored":  true
+}
